@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MangaHub Web</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h1 style="margin:0;">📚 MangaHub</h1>
+        <div id="user-controls" class="hidden">
+            <button onclick="showLibrary()" style="width:auto; padding: 5px 15px; margin-right:5px;">📚 My
+                Library</button>
+            <button onclick="showProfile()" style="width:auto; padding: 5px 15px; margin-right:10px;">👤 My
+                Profile</button>
+            <span>Welcome, <b id="display-user">User</b></span>
+            <button onclick="logout()" class="danger"
+                style="width:auto; padding: 5px 15px; margin-left:10px;">Logout</button>
+        </div>
+    </div>
+
+    <!-- LOGIN SECTION -->
+    <div id="auth-section" class="card">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p style="text-align:center;">
+            Don't have an account? <a href="#" onclick="showRegister()">Register here</a>
+        </p>
+    </div>
+
+    <!-- REGISTER SECTION -->
+    <div id="register-section" class="card hidden">
+        <h2>Register</h2>
+        <input type="text" id="reg-username" placeholder="Username">
+        <input type="email" id="reg-email" placeholder="Email">
+        <input type="password" id="reg-password" placeholder="Password (min 6 chars)">
+        <button onclick="register()">Register</button>
+        <p style="text-align:center;">
+            Already have an account? <a href="#" onclick="showLogin()">Login here</a>
+        </p>
+    </div>
+
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboard-section" class="hidden">
+        <div class="card">
+            <h3>🔍 Search Manga</h3>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="search-query" placeholder="Type manga name (e.g. JOJO)...">
+                <button onclick="searchManga()" style="width:100px;">Search</button>
+            </div>
+            <div id="manga-results"></div>
+        </div>
+
+        <div class="card">
+            <h3>💬 Global Chat</h3>
+            <p style="color:#666; font-size:0.9em;">Join 'general' or specific rooms manually here.</p>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="room-name" placeholder="Room Name" value="general">
+                <button onclick="joinManualChat()" id="btn-join" style="width:150px;">Join Room</button>
+            </div>
+
+            <div id="manual-chat-interface" class="hidden chat-container" style="margin-top:15px;">
+                <div id="manual-chat-box" class="chat-box"></div>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="manual-chat-input" placeholder="Type a message...">
+                    <button onclick="sendManualMessage()" style="width:80px;">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIBRARY SECTION -->
+    <div id="library-section" class="hidden">
+        <button onclick="showDashboard()" class="secondary" style="width:auto; margin-bottom:15px;">← Back to
+            Dashboard</button>
+
+        <div class="card">
+            <h3>📚 My Library</h3>
+            <div id="library-grid"
+                style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:15px;">
+                <!-- Library items populated here -->
+            </div>
+            <div id="library-empty" class="hidden" style="text-align:center; padding:40px; color:#666;">
+                <p>Your library is empty!</p>
+                <p>Search for manga and add them to your library.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE SECTION -->
+    <div id="profile-section" class="hidden">
+        <button onclick="showDashboard()" class="secondary" style="width:auto; margin-bottom:15px;">← Back to
+            Dashboard</button>
+
+        <div class="card">
+            <h3>👤 My Profile</h3>
+            <p style="font-size:1.2em; margin-bottom:20px;">Username: <strong id="profile-username">-</strong></p>
+
+            <div class="grid-container">
+                <div>
+                    <h4>📊 Reading Statistics</h4>
+                    <ul id="profile-stats" style="list-style:none; padding:0;">
+                        <li>📚 Total Manga: <strong id="stat-total-manga">0</strong></li>
+                        <li>📖 Chapters Read: <strong id="stat-chapters-read">0</strong></li>
+                        <li>⭐ Reviews Written: <strong id="stat-reviews">0</strong></li>
+                        <li>🔖 Bookmarks: <strong id="stat-bookmarks">0</strong></li>
+                        <li>📝 Avg Rating Given: <strong id="stat-avg-rating">0</strong></li>
+                        <li>✍️ Favorite Author: <strong id="stat-fav-author">-</strong></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>📈 Status Breakdown</h4>
+                    <div id="status-breakdown" style="padding:10px; margin-bottom:20px;">
+                        <!-- Status breakdown populated here -->
+                    </div>
+
+                    <h4>🔖 My Bookmarks</h4>
+                    <div id="bookmarks-list"
+                        style="max-height: 200px; overflow-y: auto; padding:10px; border:1px solid #eee; border-radius:4px;">
+                        <!-- Bookmarks populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MANGA DETAIL SECTION -->
+    <div id="detail-section" class="hidden">
+        <button onclick="leaveDetailView()" class="secondary" style="width:auto; margin-bottom:15px;">← Back to
+            Dashboard</button>
+
+        <div class="card">
+            <div class="detail-header">
+                <img id="dt-cover" src="" alt="Cover" class="detail-cover">
+                <div class="detail-info">
+                    <h2 id="dt-title">Manga Title</h2>
+                    <p><strong>Author:</strong> <span id="dt-author">-</span></p>
+                    <p><strong>Status:</strong> <span id="dt-status">-</span> | <strong>Rating:</strong> <span
+                            id="dt-rating">N/A</span></p>
+                    <p><strong>Genres:</strong> <span id="dt-genres">-</span></p>
+                    <p id="dt-desc" style="font-size:0.9em; color:#555;">Description...</p>
+                </div>
+            </div>
+
+            <!-- Rating Section -->
+            <div style="border-top:1px solid #eee; padding-top:15px; margin-top:15px;">
+                <h4 style="margin-top:0;">⭐ Rate This Manga</h4>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <select id="rating-select" style="width:auto; padding:8px;">
+                        <option value="">Select rating...</option>
+                        <option value="10">10 - Masterpiece</option>
+                        <option value="9">9 - Excellent</option>
+                        <option value="8">8 - Very Good</option>
+                        <option value="7">7 - Good</option>
+                        <option value="6">6 - Fine</option>
+                        <option value="5">5 - Average</option>
+                        <option value="4">4 - Below Average</option>
+                        <option value="3">3 - Poor</option>
+                        <option value="2">2 - Very Poor</option>
+                        <option value="1">1 - Terrible</option>
+                    </select>
+                    <input type="text" id="rating-review" placeholder="Write a short review (optional)..."
+                        style="flex:1; min-width:200px;">
+                    <button onclick="submitRating()" style="width:auto; padding:8px 20px;">Submit Rating</button>
+                </div>
+                <div id="rating-result" style="margin-top:10px; color:#666;"></div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div style="border-top:1px solid #eee; padding-top:15px; margin-top:15px;">
+                <h4 style="margin-top:0;">📝 Reviews</h4>
+                <div id="dt-reviews" style="max-height:300px; overflow-y:auto;">
+                    <!-- Reviews populated here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <!-- Chapters Column -->
+            <div class="card">
+                <h3>📖 Chapters <span id="dt-total-chapters" style="font-size:0.8em; color:#777;">(0)</span></h3>
+                <div id="dt-chapter-list" class="chapter-list">
+                    <!-- Chapters populated here -->
+                </div>
+            </div>
+
+            <!-- Chat Column -->
+            <div class="card">
+                <h3>💬 Live Discussion</h3>
+                <p style="font-size:0.8em; color:#666;">Connected to room: <strong id="dt-room-name">...</strong></p>
+                <div class="chat-container">
+                    <div id="dt-chat-box" class="chat-box"></div>
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="dt-chat-input" placeholder="Discuss this manga...">
+                        <button onclick="sendDetailMessage()" style="width:80px;">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAPTER READER SECTION -->
+    <div id="chapter-section" class="hidden">
+        <div
+            style="margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <button onclick="leaveChapterView()" class="secondary" style="width:auto;">← Back to Details</button>
+            <h3 id="reader-title" style="margin:0; flex:1; text-align:center;">Chapter Viewer</h3>
+            <div style="display:flex; gap:5px;">
+                <button id="btn-update-progress" onclick="updateProgressViaGRPC()"
+                    style="width:auto; background:#28a745; color:white;"
+                    title="Update progress via gRPC with TCP broadcast">📡 Update Progress</button>
+                <button id="btn-add-bookmark" onclick="bookmarkChapter()"
+                    style="width:auto; background:#ffc107; color:#333;">🔖 Bookmark</button>
+                <button id="btn-remove-bookmark" onclick="removeCurrentBookmark()" class="danger"
+                    style="width:auto; display:none;">🗑️ Remove</button>
+            </div>
+        </div>
+
+        <div class="card" style="text-align:center;">
+            <div id="reader-images">
+                <!-- Images go here -->
+            </div>
+
+            <div style="margin-top:20px; display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">
+                <button onclick="prevChapter()" class="secondary" style="width:150px;">Previous</button>
+                <button onclick="nextChapter()" class="secondary" style="width:150px;">Next</button>
+            </div>
+
+            <!-- Progress Update Status -->
+            <div id="progress-status" style="margin-top:15px; font-size:0.9em;"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

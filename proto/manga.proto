@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package manga;
+
+option go_package = "../pkg/pb";
+
+service MangaService {
+  rpc GetManga (GetMangaRequest) returns (MangaResponse);
+  rpc SearchManga (SearchRequest) returns (SearchResponse);
+  rpc UpdateProgress (ProgressRequest) returns (ProgressResponse);
+}
+
+// --- Messages ---
+
+message GetMangaRequest {
+  string id = 1;
+}
+
+message MangaResponse {
+  string id = 1;
+  string title = 2;
+  string author = 3;
+  string status = 4;
+  int32 total_chapters = 5;
+  bool found = 6;
+  string description = 7;
+  string cover_url = 8;
+  repeated string genres = 9;
+}
+
+message SearchRequest {
+  string query = 1;
+  int32 limit = 2;
+  string genre = 3;
+  string status = 4;
+}
+
+message SearchResponse {
+  repeated MangaResponse results = 1;
+}
+
+message ProgressRequest {
+  string user_id = 1;
+  string manga_id = 2;
+  int32 chapter_number = 3;
+}
+
+message ProgressResponse {
+  bool success = 1;
+  string message = 2;
+}
