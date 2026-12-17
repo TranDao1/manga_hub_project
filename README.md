@@ -38,8 +38,6 @@ This project was built by Luong Tran Dao
 - Library management with custom organization
 - Email and password management
 
-### System Design (Component Diagram)
-![Component Architecture Diagram - MangaHub](https://github.com/user-attachments/assets/566060b7-d4c8-4003-9b59-f1eefccb26a0)
 
 
 ## 🚀 Quick Start
